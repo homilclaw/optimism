@@ -1984,6 +1984,7 @@ jobs:
             echo "export RUST_BINARY_PATH_OP_RETH=$ROOT_DIR/rust/target/release/op-reth" >> "$BASH_ENV"
             echo "export RUST_BINARY_PATH_OP_RBUILDER=$BIN_DIR/op-rbuilder" >> "$BASH_ENV"
             echo "export RUST_BINARY_PATH_ROLLUP_BOOST=$BIN_DIR/rollup-boost" >> "$BASH_ENV"
+            echo "export KONA_SP1_SUPER_RANGE_NATIVE_EXECUTOR_PATH=$ROOT_DIR/rust/target/release/kona-sp1-super-range-executor" >> "$BASH_ENV"
       - run:
           name: Configure L2 stack
           command: |
@@ -2596,6 +2597,18 @@ workflows:
           context:
             - circleci-repo-readonly-authenticated-github-token
             - sccache-gcs-optimism
+      - rust-build-binary:
+          name: rust-sp1-super-range-executor
+          directory: rust
+          profile: "release"
+          package: kona-sp1-super-range-executor
+          binary: kona-sp1-super-range-executor
+          features: "all"
+          save_cache: true
+          persist_to_workspace: true
+          context:
+            - circleci-repo-readonly-authenticated-github-token
+            - sccache-gcs-optimism
       - rust-build-vendored: &rust-build-op-rbuilder
           name: rust-build-op-rbuilder
           directory: rust/op-rbuilder
@@ -2627,6 +2640,7 @@ workflows:
       - rust-binaries-for-sysgo:
           requires:
             - rust-workspace-binaries
+            - rust-sp1-super-range-executor
             - rust-build-op-rbuilder
             - rust-build-rollup-boost
       - go-binaries-for-sysgo:
