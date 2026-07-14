@@ -380,6 +380,7 @@ reth-exex-test-utils = { git = "https://github.com/paradigmxyz/reth", tag = "v2.
 reth-execution-errors = { git = "https://github.com/paradigmxyz/reth", tag = "v2.3.0", default-features = false }
 reth-execution-types = { git = "https://github.com/paradigmxyz/reth", tag = "v2.3.0", default-features = false }
 reth-fs-util = { git = "https://github.com/paradigmxyz/reth", tag = "v2.3.0" }
+reth-ipc = { git = "https://github.com/paradigmxyz/reth", tag = "v2.3.0" }
 reth-metrics = { git = "https://github.com/paradigmxyz/reth", tag = "v2.3.0" }
 reth-network = { git = "https://github.com/paradigmxyz/reth", tag = "v2.3.0" }
 reth-network-api = { git = "https://github.com/paradigmxyz/reth", tag = "v2.3.0" }
