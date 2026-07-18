@@ -21,7 +21,7 @@ type SingleChainInterop struct {
 	T          devtest.T
 	timeTravel *clock.AdvancingClock
 
-	SuperRoots    *dsl.Supernode
+	SuperRoots    dsl.SuperRootSource
 	TestSequencer *dsl.TestSequencer
 
 	L1Network *dsl.L1Network
@@ -86,6 +86,15 @@ func (s *SimpleInterop) proofValidationContext() (devtest.T, *dsl.L1ELNode, []*d
 	return s.T, s.L1EL, s.L2Networks()
 }
 
+// Supernode returns the op-supernode backing this system's super roots. SimpleInterop
+// is always supernode-backed, so this exposes supernode-only test controls (e.g.
+// interop pause/resume) that are not part of the SuperRootSource interface.
+func (s *SimpleInterop) Supernode() *dsl.Supernode {
+	sn, ok := s.SuperRoots.(*dsl.Supernode)
+	s.T.Require().True(ok, "SimpleInterop super roots are not supernode-backed")
+	return sn
+}
+
 func (s *SingleChainInterop) StandardBridge(l2Chain *dsl.L2Network) *dsl.StandardBridge {
 	return dsl.NewStandardBridge(s.T, l2Chain, s.L1EL)
 }
@@ -116,6 +125,15 @@ func NewSimpleInteropIsthmusSuper(t devtest.T, opts ...Option) *SimpleInterop {
 func NewSingleChainInteropIsthmusSuper(t devtest.T, opts ...Option) *SingleChainInterop {
 	presetCfg, _ := collectSupportedPresetConfig(t, "NewSingleChainInteropIsthmusSuper", opts, supernodeProofsPresetSupportedOptionKinds)
 	return singleChainInteropFromSupernodeProofsRuntime(t, sysgo.NewSingleChainSupernodeProofsRuntimeWithConfig(t, false, presetCfg))
+}
+
+// NewSingleChainInteropNoSupervisor creates a fresh SingleChainInterop target whose
+// super roots are served by the single op-node's superroot_atTimestamp endpoint (no
+// op-supernode). The op-challenger plays super-cannon-kona games against this op-node
+// source. This exercises the "op-node as super root RPC" path end-to-end.
+func NewSingleChainInteropNoSupervisor(t devtest.T, opts ...Option) *SingleChainInterop {
+	presetCfg, _ := collectSupportedPresetConfig(t, "NewSingleChainInteropNoSupervisor", opts, 0)
+	return singleChainInteropNoSupervisorFromRuntime(t, sysgo.NewSingleChainInteropNoSupervisorSuperRootRuntimeWithConfig(t, presetCfg))
 }
 
 // NewSingleChainInteropSuperRootAtGenesis creates a fresh SingleChainInterop

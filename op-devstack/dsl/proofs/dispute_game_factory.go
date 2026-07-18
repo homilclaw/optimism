@@ -50,7 +50,7 @@ type DisputeGameFactory struct {
 	addr          common.Address
 	l2CL          *dsl.L2CLNode
 	l2EL          *dsl.L2ELNode
-	superNode     *dsl.Supernode
+	superNode     dsl.SuperRootSource
 	gameHelper    *GameHelper
 	challengerCfg *challengerConfig.Config
 
@@ -64,7 +64,7 @@ func NewDisputeGameFactory(
 	dgfAddr common.Address,
 	l2CL *dsl.L2CLNode,
 	l2EL *dsl.L2ELNode,
-	superNode *dsl.Supernode,
+	superNode dsl.SuperRootSource,
 	challengerCfg *challengerConfig.Config,
 ) *DisputeGameFactory {
 	dgf := bindings.NewDisputeGameFactory(bindings.WithClient(ethClient), bindings.WithTo(dgfAddr), bindings.WithTest(t))

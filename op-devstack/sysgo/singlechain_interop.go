@@ -2,6 +2,7 @@ package sysgo
 
 import (
 	"github.com/ethereum-optimism/optimism/op-chain-ops/devkeys"
+	gameTypes "github.com/ethereum-optimism/optimism/op-challenger/game/types"
 	"github.com/ethereum-optimism/optimism/op-core/devfeatures"
 	"github.com/ethereum-optimism/optimism/op-devstack/devtest"
 )
@@ -59,5 +60,20 @@ func NewMinimalInteropNoSupervisorRuntime(t devtest.T) *SingleChainRuntime {
 		StartBatcher:    true,
 		StartProposer:   true,
 		StartChallenger: false,
+	})
+}
+
+// NewSingleChainInteropNoSupervisorSuperRootRuntimeWithConfig constructs a single-chain
+// interop world with no supervisor, running an op-challenger that plays super-cannon-kona
+// games sourcing super roots directly from the op-node's superroot_atTimestamp endpoint.
+// The primary op-node enables its safe DB (required by superroot_atTimestamp).
+func NewSingleChainInteropNoSupervisorSuperRootRuntimeWithConfig(t devtest.T, cfg PresetConfig) *SingleChainRuntime {
+	cfg.AddedGameTypes = append(cfg.AddedGameTypes, gameTypes.SuperCannonKonaGameType)
+	return newSingleChainRuntimeWithConfig(t, cfg, singleChainRuntimeSpec{
+		BuildWorld:      newSingleChainInteropWorldNoSupervisor,
+		StartPrimary:    startDefaultSingleChainPrimary,
+		StartBatcher:    true,
+		StartProposer:   false,
+		StartChallenger: true,
 	})
 }
